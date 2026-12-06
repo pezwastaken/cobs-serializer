@@ -29,4 +29,9 @@ package COBS with SPARK_Mode is
 		Post => length in 1..output'Length
 			and then COBS.no_zeros (output (output'First .. output'First + length - 1));
 
+
+	procedure decode (input: Byte_Array; output: out Byte_Array; length: out Natural) with
+		Pre => input'Length > 1,
+		Post => length > 0;
+
 end COBS;

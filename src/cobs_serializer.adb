@@ -58,21 +58,46 @@ procedure Cobs_Serializer is
    input_1 : Byte_Array (0 .. max_input - 1) := (others => 0);
    input_length : Natural := 0;
 
+   round_trip: Byte_Array (0 .. max_input - 1) := (others => 0);
+   round_trip_length : Natural := 0;
+
 begin
 
-   Ada.Text_IO.Put_Line ("reading file: " & file_name);
+   Ada.Text_IO.Put_Line ("reading file: " & file_name & ASCII.LF);
 
    read_file (name => file_name, buffer => input_1, count => input_length);
+
+   for i in 0..input_length - 1 loop
+      Ada.Text_IO.Put (Byte'Image ( input_1(i)));
+   end loop;
+
+   Ada.Text_IO.New_Line;
+
+   if input_length = 0 then
+      raise Constraint_Error with "input length is 0";
+   end if;
 
    declare
       output_buffer : Byte_Array (0..max_encoded_length (input_length) - 1);
       output_length : Natural := 0;
    begin
+
+
       encode(input_1 (0..input_length - 1), output_buffer, output_length);
 
+      Ada.Text_IO.Put_Line (ASCII.LF & "encoded buffer is: ");
       for i in 0..output_length - 1 loop
          Ada.Text_IO.Put (Integer'Image ( Integer (output_buffer(i))));
       end loop;
+
+      decode(output_buffer(0..output_length - 1), round_trip, round_trip_length);
+      Ada.Text_IO.Put_Line (ASCII.LF & "round trip length is: " & Natural'Image(round_trip_length));
+
+      Ada.Text_IO.Put_Line (ASCII.LF & "round trip buffer is: ");
+      for i in 0..round_trip_length - 1 loop
+         Ada.Text_IO.Put (Byte'Image ( round_trip(i)));
+      end loop;
+
 
    end;
 

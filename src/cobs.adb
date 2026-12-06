@@ -12,7 +12,7 @@ package body COBS with SPARK_Mode is
       for i in 0 .. input'Length - 1 loop
 
          declare
-            b : constant Byte := Byte (input(i));
+            b : constant Byte := input(i);
          begin
 
             if b = 0 then
@@ -48,6 +48,46 @@ package body COBS with SPARK_Mode is
       length := zero_index + code;
 
    end encode;
+
+
+   procedure decode (input: Byte_Array; output: out Byte_Array; length: out Natural) is
+      next_zero : Index;
+      count : Natural;
+   begin
+
+      output := (others => 0);
+
+      -- how many steps before the first 0
+      next_zero := Index(input(0));
+      count := 0;
+
+      pragma Assert(next_zero > 0);
+
+      for i in 1..input'Last loop
+
+         declare
+            b : constant Byte := input(i);
+         begin
+
+            next_zero := next_zero - 1;
+
+            if next_zero /= 0 then
+               output(count) := b;
+            else
+               output(count) := 0;
+               next_zero := Index(b);
+            end if;
+
+            count := count + 1;
+            pragma Assert(next_zero /= 0);
+
+         end;
+
+      end loop;
+
+      length := count;
+
+   end decode;
 
 end COBS;
 
